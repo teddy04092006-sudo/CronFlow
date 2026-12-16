@@ -1,69 +1,33 @@
-<!doctype html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CronFlow</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314161b'/%3E%3Cpath d='M7 22h6V10h6v12h6' fill='none' stroke='%233ec6c6' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div id="app">
-  <header class="topbar">
-    <div class="brand">
-      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23h7V9h8v14h7" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
-      <span>CronFlow</span>
-    </div>
-    <div class="titlebox">
-      <input id="wfName" class="title-input" placeholder="Tên workflow" aria-label="Tên workflow" disabled>
-      <span id="dirtyTag" class="tag warn" hidden>Chưa lưu</span>
-    </div>
-    <div class="top-actions">
-      <span id="wsState" class="ws off" title="Kết nối thời gian thực"><i></i><b>Đang kết nối</b></span>
-      <button id="btnSave" class="btn" disabled>Lưu</button>
-      <button id="btnRun" class="btn primary" disabled>Run Now</button>
-    </div>
-  </header>
-
-  <aside class="sidebar">
-    <div class="side-head">
-      <h2>Workflow</h2>
-      <button id="btnNew" class="btn small">Tạo mới</button>
-    </div>
-    <ul id="wfList" class="wf-list"></ul>
-  </aside>
-
-  <main class="stage">
-    <div id="canvas" class="canvas" tabindex="0">
-      <div id="world" class="world">
-        <svg id="edges" class="edges" width="1" height="1"></svg>
-        <div id="nodes"></div>
-      </div>
-      <div id="emptyState" class="empty-state" hidden></div>
-    </div>
-    <div class="palette" id="palette" role="toolbar" aria-label="Thêm node"></div>
-    <div class="zoomctl">
-      <button id="zoomOut" class="btn icon" aria-label="Thu nhỏ">−</button>
-      <button id="zoomFit" class="btn small">Vừa khung</button>
-      <button id="zoomIn" class="btn icon" aria-label="Phóng to">+</button>
-    </div>
-  </main>
-
-  <aside class="inspector" id="inspector"></aside>
-
-  <section class="drawer collapsed" id="drawer">
-    <div class="drawer-head">
-      <button id="drawerToggle" class="drawer-toggle" aria-expanded="false">Lịch sử</button>
-      <div class="tabs" id="drawerTabs">
-        <button data-tab="runs" class="on">Lần chạy</button>
-        <button data-tab="alerts">Cảnh báo <span id="alertCount" class="count" hidden></span></button>
-      </div>
-      <span id="drawerHint" class="muted"></span>
-    </div>
-    <div class="drawer-body" id="drawerBody"></div>
-  </section>
-</div>
-<div id="toasts" class="toasts" aria-live="polite"></div>
-<script src="app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NetSentinel</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script></head>
+<body class="bg-slate-900 text-slate-200"><main class="max-w-4xl mx-auto p-5 space-y-5">
+<h1 class="text-3xl font-bold">NetSentinel</h1>
+<div class="flex gap-2"><input id="url" class="flex-1 bg-slate-800 rounded p-3" placeholder="https://ten-mien-cua-ban.vn"><button id="go" class="bg-sky-500 text-slate-900 font-semibold rounded px-5">Start Deep Scan</button></div>
+<div id="samples" class="flex gap-3 text-sm text-sky-300">Trang mẫu:</div>
+<label class="block text-sm"><input type="checkbox" id="ok"> Tôi sở hữu mục tiêu này hoặc được phép kiểm thử</label>
+<div class="bg-slate-700 h-2 rounded"><div id="bar" class="bg-sky-400 h-2 rounded" style="width:0"></div></div><p id="step" role="status"></p>
+<section id="out" hidden class="space-y-4"><div class="flex items-center gap-6"><div class="w-36 h-36"><canvas id="ring"></canvas></div><div><div id="grade" class="text-5xl font-bold"></div><div id="target" class="break-all"></div>
+<button id="json" class="underline mr-3">Export JSON</button><button id="html" class="underline">Export HTML</button></div></div><div id="res" class="space-y-4"></div></section>
+<h2 class="text-xl font-semibold">Lịch sử quét</h2><ul id="hist" class="text-sm space-y-1"></ul></main>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const color={Critical:'#f87171',High:'#fb923c',Medium:'#facc15',Low:'#7dd3fc',Info:'#94a3b8'};let rep,chart;
+['https://example.com','https://badssl.com','http://testphp.vulnweb.com'].forEach(u=>{const b=document.createElement('button');b.textContent=new URL(u).host;b.onclick=()=>$('url').value=u;$('samples').append(b)});
+const table=o=>'<table class="w-full text-sm">'+Object.entries(o).map(([k,v])=>`<tr class="border-b border-slate-700"><td class="py-1 pr-3">${esc(k)}</td><td class="break-all">${esc(v||'Thiếu')}</td></tr>`).join('')+'</table>';
+const card=(t,b)=>`<div class="bg-slate-800 rounded p-4 overflow-x-auto"><h3 class="font-semibold mb-2">${t}</h3>${b}</div>`;
+function show(r){rep=r;$('out').hidden=false;$('grade').textContent=r.grade+' ('+r.score+'/100)';$('target').textContent=r.target;
+ if(window.Chart){chart&&chart.destroy();chart=new Chart($('ring'),{type:'doughnut',data:{datasets:[{data:[r.score,100-r.score],backgroundColor:['#38bdf8','#334155'],borderWidth:0}]},options:{cutout:'75%'}})}
+ const groups={};r.findings.forEach(f=>(groups[f.group]??=[]).push(f));
+ $('res').innerHTML=card('Security Headers',table(r.headers))+card('SSL/TLS',table(r.tls))+Object.entries(groups).map(([g,l])=>card(esc(g),l.map(f=>`<div class="py-2 break-all"><b style="color:${color[f.severity]}">${f.severity}</b> ${esc(f.title)}: ${esc(f.detail)}<details><summary class="cursor-pointer text-sky-300">Xem cách khắc phục</summary><code>${esc(f.fix)}</code></details></div>`).join(''))).join('')}
+function save(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('json').onclick=()=>save('netsentinel-report.json',JSON.stringify(rep,null,2),'application/json');
+$('html').onclick=()=>save('netsentinel-report.html',`<!doctype html><meta charset="utf-8"><title>NetSentinel</title><body style="font-family:sans-serif"><h1>${esc(rep.target)}: ${rep.grade} (${rep.score}/100)</h1>${table(rep.headers)}<hr>${table(rep.tls)}<ul>${rep.findings.map(f=>`<li><b>${f.severity}</b> ${esc(f.title)}: ${esc(f.detail)}<br><i>${esc(f.fix)}</i></li>`).join('')}</ul>`,'text/html');
+async function history(){const l=await(await fetch('/api/history')).json();$('hist').innerHTML=l.map(h=>`<li><button class="underline" data-id="${h.id}">${esc(h.created)} ${esc(h.target)} (${h.score})</button></li>`).join('')||'<li>Chưa có lần quét nào.</li>'}
+$('hist').onclick=async e=>{const id=e.target.dataset.id;if(id)show(await(await fetch('/api/scan/'+id)).json())};
+$('go').onclick=()=>{if(!$('ok').checked||!$('url').value){$('step').textContent='Nhập URL và xác nhận quyền kiểm thử.';return}
+ $('go').disabled=true;$('out').hidden=true;let done=false;const ws=new WebSocket('ws://'+location.host+'/ws');
+ ws.onopen=()=>ws.send(JSON.stringify({URL:$('url').value}));
+ ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.error){done=true;$('step').textContent=m.error;return}$('bar').style.width=m.progress+'%';$('step').textContent=m.step||'Hoàn tất';if(m.report){done=true;show(m.report);history()}};
+ ws.onclose=()=>{$('go').disabled=false;if(!done)$('step').textContent='Mất kết nối, hãy quét lại.'}};
+history();
+</script></body></html>
