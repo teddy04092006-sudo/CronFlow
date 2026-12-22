@@ -1,28 +1,26 @@
-# NetSentinel
+# RhythmBeat: Mechanical Rhythm Arena
 
-> **Disclaimer / Miễn trừ trách nhiệm:** Only scan systems you own or are authorized to test. Chỉ quét hệ thống bạn sở hữu hoặc được phép; người dùng tự chịu trách nhiệm.
+## Cách chơi / How to play
+**VI:** Bấm đúp `index.html`, chọn bài và độ khó, nhấn **Chơi**. Gõ `D F J K` hoặc chạm vào làn, giữ phím với nốt dài, `Esc` để tạm dừng.
 
-**EN:** Single-file Windows web security checker: headers, cookies, TLS, common ports, exposed files, subdomains, scoring, history, JSON/HTML export.
+**EN:** Double-click `index.html`, pick a track and difficulty, press **Chơi** (Play). Hit `D F J K` or tap a lane, hold for long notes, `Esc` pauses.
 
-**VI:** Công cụ một file .exe kiểm tra header, cookie, TLS, cổng phổ biến, file lộ, subdomain; chấm điểm, lưu lịch sử, xuất báo cáo.
+Điểm / Score: PERFECT ±50 ms (+300), GREAT ±100 ms (+150), GOOD ±150 ms (+50), MISS (reset combo).
+Hạng / Rank: S+ ≥98%, S ≥95%, A ≥90%, B ≥80%, C.
 
-## Download / Tải về
-Get `NetSentinel.exe` from **GitHub → Releases → Latest → Assets** and double-click. Tải file trong mục Releases rồi click đúp. UI: `http://localhost:8080` (another port if busy / đổi cổng nếu 8080 bận). Internet is required for Tailwind and Chart.js CDN / cần Internet.
+## Đồng bộ thời gian / Timing sync
+**VI:** Ba bài có sẵn được render trước bằng `OfflineAudioContext`. Vị trí nốt luôn tính từ `AudioContext.currentTime - t0` (trừ `outputLatency` nếu trình duyệt hỗ trợ), nên tụt FPS chỉ làm hình kém mượt chứ không làm lệch nhịp.
 
-## Build
-Go 1.22+: run `build.bat`. SQLite: `ncruces/go-sqlite3` (no CGO).
+**EN:** The built-in tracks are pre-rendered with `OfflineAudioContext`. Note positions are derived from `AudioContext.currentTime - t0` (minus `outputLatency` where available), so frame drops never cause drift.
 
-## Architecture / Kiến trúc
-```mermaid
-flowchart LR
-  UI[Web UI] <-->|WebSocket| S[Fiber] --> E[Scan engine] --> H[Headers + TLS]
-  H --> P[Port pool x5] --> F[Path pool x3] --> D[DNS pool x6]
-  D --> R[Score] --> DB[(SQLite)]
-```
-Stages run in order, each with its own worker pool / Các bước chạy lần lượt, mỗi bước có worker pool riêng.
+## FFT Beat Detection
+**VI:** Với nhạc tải lên, `AnalyserNode` nghe tín hiệu gốc, còn loa phát qua `DelayNode` trễ 2 giây. Mỗi khung hình, game tính spectral flux (tổng phần năng lượng tăng giữa hai phổ), so với trung bình gần đây; vượt ngưỡng thì sinh nốt. Âm trầm vào làn D/F, âm cao vào J/K. Đây là phương pháp heuristic nên nhịp không chính xác bằng bản nốt soạn tay, và phụ thuộc tốc độ khung hình.
 
-## Score / Chấm điểm
-100 − Critical 30, High 15, Medium 8, Low 3, Info 0. A+ ≥95, A ≥85, B ≥70, C ≥55, D ≥40, F <40.
+**EN:** For uploaded files, the `AnalyserNode` hears the source while the speakers get it through a 2 s `DelayNode`. Each frame computes spectral flux and compares it with the recent average; a peak spawns a note (bass to D/F, treble to J/K). This is a heuristic, so it is less precise than a hand-made chart and depends on frame rate.
 
-## Limits / Hạn chế
-Basic heuristic checks; CDNs/proxies may affect results. Kiểm tra cơ bản, không thay thế pentest.
+## GitHub Pages
+1. Đẩy `index.html` lên một repository / Push `index.html` to a repository.
+2. **Settings → Pages → Deploy from a branch → main / (root)**.
+3. Mở link `https://<username>.github.io/<repo>/`.
+
+Kỷ lục lưu trong `localStorage` của trình duyệt / High scores are stored in the browser's `localStorage`.
